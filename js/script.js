@@ -211,3 +211,51 @@ const statsObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.4 });
 
 if (statsSection) statsObserver.observe(statsSection);
+
+/* ==========================================================================
+   6. CUSTOM CURSOR — dot (instan) + ring (trail dengan easing)
+   ========================================================================== */
+const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+if (isFinePointer && !prefersReducedMotion) {
+  const cursorDot = document.getElementById('cursorDot');
+  const cursorRing = document.getElementById('cursorRing');
+
+  let mouseX = 0, mouseY = 0;
+  let ringX = 0, ringY = 0;
+  let hasMoved = false;
+
+  window.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    const scale = document.body.classList.contains('cursor-hover') ? 0.6 : 1;
+    cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) scale(${scale})`;
+    if (!hasMoved) {
+      ringX = mouseX;
+      ringY = mouseY;
+      hasMoved = true;
+      document.body.classList.remove('cursor-hidden');
+    }
+  });
+
+  document.addEventListener('mouseleave', () => document.body.classList.add('cursor-hidden'));
+  document.addEventListener('mouseenter', () => document.body.classList.remove('cursor-hidden'));
+
+  function trailRing() {
+    ringX += (mouseX - ringX) * 0.18;
+    ringY += (mouseY - ringY) * 0.18;
+    cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+    requestAnimationFrame(trailRing);
+  }
+  requestAnimationFrame(trailRing);
+
+  const hoverTargets = 'a, button, .navbar__burger, .theme-toggle, .skill-card, .project-card, .contact-card, .info-card';
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest(hoverTargets)) document.body.classList.add('cursor-hover');
+  });
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest(hoverTargets)) document.body.classList.remove('cursor-hover');
+  });
+} else {
+  document.body.classList.add('cursor-hidden');
+}
